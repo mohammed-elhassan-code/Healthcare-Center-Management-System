@@ -16,7 +16,7 @@ public class Appointment
     public Doctor Doctor {get; private set;} = null!;
 
     public Guid PatientId {get; private set;}
-    public patient Patient {get; private set;} = null!;
+    public Patient Patient {get; private set;} = null!;
 
     public Invoice? Invoice {get; private set;}
 
