@@ -2,6 +2,9 @@ using ClinicFlow.Infrastructure.Identity;
 using ClinicFlow.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using ClinicFlow.Application.Common.Interfaces;
+using ClinicFlow.Application;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +22,14 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
+
+// ربط الواجهة IApplicationDbContext بالتنفيذ الفعلي ApplicationDbContext
+builder.Services.AddScoped<IApplicationDbContext>(provider => 
+    provider.GetRequiredService<ApplicationDbContext>());
+
+// استدعاء دالة  AddApplicationServices() الموجودة في كلاس DependencyInjection  الموجود في ملف DependencyInjection.cs الموجود في طبقة ال Application
+builder.Services.AddApplicationServices();
+
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();

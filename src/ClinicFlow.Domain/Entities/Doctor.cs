@@ -14,7 +14,7 @@ public class Doctor
 
     // العلاقة مع العيادة
     public Guid ClinicId {get; private set;}
-    public Clinic clinic;
+    public Clinic Clinic { get; private set; } = null!;
 
     private Doctor() {}
 
