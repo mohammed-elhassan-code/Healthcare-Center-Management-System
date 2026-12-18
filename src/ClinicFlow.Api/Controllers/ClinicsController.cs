@@ -2,6 +2,8 @@ using ClinicFlow.Application.Features.Clinics.Commands.CreateClinic;
 using ClinicFlow.Application.Features.Clinics.Queries.GetClinics;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using ClinicFlow.Infrastructure.Identity;
 
 namespace ClinicFlow.Api.Controllers;
 
@@ -16,6 +18,8 @@ public class ClinicsController : ControllerBase
         _sender = sender;
     }
 
+
+    [Authorize] // القراءة (GetAll) متاحة لأي موظف مسجل دخول
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -23,6 +27,7 @@ public class ClinicsController : ControllerBase
         return Ok(result);
     }
 
+    [Authorize(Roles = Roles.Admin)] // إضافة عيادة (Create) متاحة لـ مدير المركز فقط
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateClinicCommand command)
     {
