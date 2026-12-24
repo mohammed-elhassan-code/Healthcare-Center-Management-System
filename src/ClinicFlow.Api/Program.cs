@@ -7,6 +7,7 @@ using ClinicFlow.Application;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Scalar.AspNetCore;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +15,10 @@ var builder = WebApplication.CreateBuilder(args);
 //  ربط PostgreSQL
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// ربط الواجهة IApplicationDbContext بالتنفيذ الفعلي ApplicationDbContext
+builder.Services.AddScoped<IApplicationDbContext>(provider => 
+    provider.GetRequiredService<ApplicationDbContext>());
 
 //  تفعيل نظام الصلاحيات Identity
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -26,9 +31,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
-// ربط الواجهة IApplicationDbContext بالتنفيذ الفعلي ApplicationDbContext
-builder.Services.AddScoped<IApplicationDbContext>(provider => 
-    provider.GetRequiredService<ApplicationDbContext>());
+
 
 // استدعاء دالة  AddApplicationServices() الموجودة في كلاس DependencyInjection  الموجود في ملف DependencyInjection.cs الموجود في طبقة ال Application
 builder.Services.AddApplicationServices();
@@ -62,17 +65,6 @@ builder.Services.AddAuthentication(options =>
 });
 
 
-
-// السماح لتطبيق Blazor بالاتصال بالـ API (CORS)
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("BlazorClientPolicy", policy =>
-        policy.AllowAnyOrigin()
-              .AllowAnyMethod()
-              .AllowAnyHeader());
-});
-
-
 var app = builder.Build();
 
 // تطبيق الـ Migrations وإضافة البيانات الأولية تلقائياً عند التشغيل
@@ -90,9 +82,9 @@ using (var scope = app.Services.CreateScope())
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference(); // الرابط سيكون: http://localhost:8080/scalar/v1
 }
 
-app.UseCors("BlazorClientPolicy");
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();

@@ -24,5 +24,19 @@ services:
     depends_on:
       - postgres
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: clinicflow_api
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=ClinicFlowDb;Username=postgres;Password=StrongPassword123!
+    depends_on:
+      - postgres
+
 volumes:
   postgres_data:

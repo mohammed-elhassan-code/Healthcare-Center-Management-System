@@ -16,7 +16,7 @@ public class BookAppointmentCommandHandler : IRequestHandler<BookAppointmentComm
 {
     private readonly IApplicationDbContext _context;
 
-    BookAppointmentCommandHandler(IApplicationDbContext context)
+   public  BookAppointmentCommandHandler(IApplicationDbContext context)
     {
         _context = context;
     }
